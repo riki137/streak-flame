@@ -86,14 +86,25 @@ export default class DuolingoStreakExtension extends Extension {
 
     disable() {
         GLib.source_remove(this._dayTimer);
+        this._dayTimer = null;
         if (this._debounce)
             GLib.source_remove(this._debounce);
-        this._monitor?.cancel();
-        this._monitor = this._wal = this._debounce = null;
+        this._debounce = null;
+        if (this._monitor) {
+            this._monitor.disconnect(this._monitorId);
+            this._monitor.cancel();
+        }
+        this._monitor = null;
+        this._wal = null;
         this._cancellable.cancel();
+        this._cancellable = null;
         this._session.abort();
-        this._button.destroy();
-        this._button = this._label = this._grayscale = this._info = this._session = this._cancellable = null;
+        this._session = null;
+        this._button.destroy(); // also destroys the label, its effect and the menu items
+        this._button = null;
+        this._label = null;
+        this._grayscale = null;
+        this._info = null;
     }
 
     // force = false: only call the API if Firefox's history shows a new visit to /learn.
@@ -131,7 +142,7 @@ export default class DuolingoStreakExtension extends Extension {
         this._walSize = this._wal.query_exists(null)
             ? this._wal.query_info('standard::size', 0, null).get_size() : 0;
         this._monitor = this._wal.monitor_file(Gio.FileMonitorFlags.NONE, null);
-        this._monitor.connect('changed', () => {
+        this._monitorId = this._monitor.connect('changed', () => {
             // Firefox writes in bursts; check once, 2s after the first write.
             this._debounce ||= GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 2, () => {
                 this._debounce = null;
