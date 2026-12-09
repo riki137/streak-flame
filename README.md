@@ -1,6 +1,6 @@
-# Streak Flame
+# 🔥 streak-flame
 
-Unofficial Duolingo GNOME Shell extension. Shows your streak in the top bar, using the Duolingo login you already have in Firefox.
+Duolingo GNOME extension. Shows your streak in the top bar, using the Duolingo login you already have in Firefox.
 
 ![screenshot](screenshot.png)
 
