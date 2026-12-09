@@ -2,6 +2,6 @@
   "uuid": "streak-flame@riki137.github.com",
   "name": "Streak Flame",
   "description": "Duolingo GNOME extension. Shows your streak in the top bar, using your Firefox login.",
-  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
   "url": "https://github.com/riki137/streak-flame"
 }

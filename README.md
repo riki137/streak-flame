@@ -14,7 +14,7 @@ The flame is black and white until you extend today's streak. Click it for today
 
 ## Install
 
-Needs GNOME Shell 45 to 50, Python 3 and Firefox logged in to duolingo.com.
+Needs GNOME Shell 45 to 51, Python 3 and Firefox logged in to duolingo.com.
 
 ```sh
 git clone https://github.com/riki137/streak-flame.git
