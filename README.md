@@ -26,6 +26,10 @@ gnome-extensions enable streak-flame@riki137.github.com
 
 On Wayland, log out and back in after installing. If Firefox, the Duolingo login or Python is missing, the menu says what to do.
 
+## Contributing
+
+Yes, please. I only use Firefox on Ubuntu, so that's all it's tested on. Chrome or other browsers, other distros, older GNOME versions, whatever you're missing: open a PR or an issue.
+
 ## Disclaimer
 
 Not affiliated with or endorsed by Duolingo. Duolingo is a trademark of Duolingo, Inc. This uses an undocumented API that can change or break any day.
