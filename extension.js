@@ -26,6 +26,13 @@ const LEARN_URL = new TextEncoder().encode('duolingo.com/learn');
 const UNLOCK_REFRESH_MS = 60 * 60 * 1000;
 const cache = {data: null, fetchedAt: 0, profile: null, lastLearnVisit: null};
 
+// Exit codes of firefox.py.
+const HELP = {
+    3: 'Firefox not found.\nStreak Flame reads your Duolingo login from Firefox.\nInstall Firefox, log in at duolingo.com, then click Refresh.',
+    4: 'Not logged in to Duolingo in Firefox.\nClick Open Duolingo, log in, then click Refresh.',
+};
+const FIREFOX_APPS = ['firefox.desktop', 'firefox_firefox.desktop', 'org.mozilla.firefox.desktop'];
+
 const today = () => GLib.DateTime.new_now_local().format('%Y-%m-%d');
 
 const fmt = n => (n ?? 0).toLocaleString();
@@ -53,8 +60,7 @@ export default class DuolingoStreakExtension extends Extension {
         this._button.menu.addMenuItem(this._info);
         this._button.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this._button.menu.addAction('Refresh', () => this._refresh());
-        this._button.menu.addAction('Open Duolingo', () =>
-            Gio.AppInfo.launch_default_for_uri('https://www.duolingo.com/learn', null));
+        this._button.menu.addAction('Open Duolingo', () => this._openDuolingo());
 
         Main.panel.addToStatusArea(this.uuid, this._button);
 
@@ -173,12 +179,27 @@ export default class DuolingoStreakExtension extends Extension {
     }
 
     async _readFirefox() {
-        const proc = Gio.Subprocess.new(['python3', '-I', `${this.path}/firefox.py`],
-            Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
+        let proc;
+        try {
+            proc = Gio.Subprocess.new(['python3', '-I', `${this.path}/firefox.py`],
+                Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
+        } catch {
+            throw new Error('Python 3 not found.\nStreak Flame needs it to read Firefox\'s cookies.\nInstall python3, then click Refresh.');
+        }
         const [out, err] = await proc.communicate_utf8_async(null, this._cancellable);
         if (!proc.get_successful())
-            throw new Error(err.trim() || 'Could not read Firefox profile');
+            throw new Error(HELP[proc.get_exit_status()] ?? (err.trim() || 'Could not read Firefox profile'));
         return JSON.parse(out);
+    }
+
+    // The login has to happen in Firefox, so prefer it over the default browser.
+    _openDuolingo() {
+        const url = 'https://www.duolingo.com/learn';
+        const firefox = FIREFOX_APPS.map(id => Gio.DesktopAppInfo.new(id)).find(Boolean);
+        if (firefox)
+            firefox.launch_uris([url], null);
+        else
+            Gio.AppInfo.launch_default_for_uri(url, null);
     }
 
     async _get(url, headers) {
@@ -187,7 +208,7 @@ export default class DuolingoStreakExtension extends Extension {
             msg.request_headers.append(k, v);
         const bytes = await this._session.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, this._cancellable);
         if (msg.status_code === 401 || msg.status_code === 403)
-            throw new Error(`Duolingo rejected the login (HTTP ${msg.status_code}). Log in again in Firefox.`);
+            throw new Error(`Duolingo rejected the login (HTTP ${msg.status_code}).\nClick Open Duolingo, log in again, then click Refresh.`);
         if (msg.status_code !== 200)
             throw new Error(`Duolingo API: HTTP ${msg.status_code}`);
         return JSON.parse(new TextDecoder().decode(bytes.get_data()));

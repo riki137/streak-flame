@@ -24,7 +24,7 @@ gnome-extensions install --force streak-flame@riki137.github.com.shell-extension
 gnome-extensions enable streak-flame@riki137.github.com
 ```
 
-On Wayland, log out and back in after installing.
+On Wayland, log out and back in after installing. If Firefox, the Duolingo login or Python is missing, the menu says what to do.
 
 ## Disclaimer
 

@@ -1,6 +1,8 @@
 """Print, as JSON, the most recently used Firefox profile that is logged in to duolingo.com:
 its directory, its duolingo.com cookies and the time of its latest visit to duolingo.com/learn
-(where Duolingo returns after every lesson)."""
+(where Duolingo returns after every lesson).
+
+Exits with NO_FIREFOX or NOT_LOGGED_IN (extension.js shows matching help) when there is nothing to read."""
 import glob
 import json
 import os
@@ -8,6 +10,9 @@ import shutil
 import sqlite3
 import sys
 import tempfile
+
+NO_FIREFOX = 3
+NOT_LOGGED_IN = 4
 
 ROOTS = [
     '.mozilla/firefox',
@@ -50,4 +55,4 @@ for db in sorted(dbs, key=os.path.getmtime, reverse=True):
         print(json.dumps({'profile': profile, 'cookies': cookies, 'lastLearnVisit': last_learn_visit(profile)}))
         sys.exit()
 
-sys.exit('Not logged in to duolingo.com in Firefox')
+sys.exit(NOT_LOGGED_IN if dbs else NO_FIREFOX)
