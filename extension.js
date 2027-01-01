@@ -33,6 +33,8 @@ const HELP = {
 };
 const FIREFOX_APPS = ['firefox.desktop', 'firefox_firefox.desktop', 'org.mozilla.firefox.desktop'];
 
+const DIM = 115; // flame opacity, out of 255
+
 const today = () => GLib.DateTime.new_now_local().format('%Y-%m-%d');
 
 const fmt = n => (n ?? 0).toLocaleString();
@@ -51,10 +53,15 @@ export default class DuolingoStreakExtension extends Extension {
         this._session = new Soup.Session({user_agent: USER_AGENT, timeout: 30});
 
         this._button = new PanelMenu.Button(0.5, this.metadata.name);
-        this._label = new St.Label({text: '🔥 …', y_align: Clutter.ActorAlign.CENTER});
-        this._grayscale = new Clutter.DesaturateEffect({factor: 1, enabled: false});
-        this._label.add_effect(this._grayscale);
-        this._button.add_child(this._label);
+        this._flame = new St.Icon({
+            gicon: Gio.FileIcon.new(this.dir.get_child('flame-symbolic.svg')),
+            style_class: 'system-status-icon',
+        });
+        this._label = new St.Label({text: '…', y_align: Clutter.ActorAlign.CENTER});
+        const box = new St.BoxLayout({style_class: 'panel-status-indicators-box'});
+        box.add_child(this._flame);
+        box.add_child(this._label);
+        this._button.add_child(box);
 
         this._info = new PopupMenu.PopupMenuItem('Loading…', {reactive: false});
         this._button.menu.addMenuItem(this._info);
@@ -100,10 +107,10 @@ export default class DuolingoStreakExtension extends Extension {
         this._cancellable = null;
         this._session.abort();
         this._session = null;
-        this._button.destroy(); // also destroys the label, its effect and the menu items
+        this._button.destroy(); // also destroys the flame, the label and the menu items
         this._button = null;
         this._label = null;
-        this._grayscale = null;
+        this._flame = null;
         this._info = null;
     }
 
@@ -125,8 +132,8 @@ export default class DuolingoStreakExtension extends Extension {
         } catch (e) {
             if (!this._button || e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
                 return;
-            this._label.text = '🔥 ?';
-            this._grayscale.enabled = false;
+            this._label.text = '?';
+            this._flame.opacity = 255;
             this._info.label.text = String(e.message ?? e);
         } finally {
             this._busy = false;
@@ -232,9 +239,9 @@ export default class DuolingoStreakExtension extends Extension {
         const extended = current?.lastExtendedDate === day;
         const course = user.courses?.find(c => c.id === user.currentCourseId);
 
-        this._label.text = `🔥 ${user.streak}`;
-        // Black and white like the app's flame until today's lesson is done.
-        this._grayscale.enabled = !extended;
+        this._label.text = `${user.streak}`;
+        // Dim until today's lesson is done.
+        this._flame.opacity = extended ? 255 : DIM;
         this._info.label.text = [
             `${user.username}${user.hasPlus ? ' · Super' : ''}`,
             `Streak: ${fmt(user.streak)} days · ${extended ? 'extended today ✓' : 'not extended today yet'}`,

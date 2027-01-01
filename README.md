@@ -4,7 +4,7 @@ Duolingo GNOME extension. Shows your streak in the top bar, using the Duolingo l
 
 ![screenshot](screenshot.png)
 
-The flame is black and white until you extend today's streak. Click it for today's XP, longest streak, current course, total XP and gems.
+The flame is dim until you extend today's streak. Click it for today's XP, longest streak, current course, total XP and gems.
 
 ## How it works
 
@@ -19,7 +19,7 @@ Needs GNOME Shell 45 to 51, Python 3 and Firefox logged in to duolingo.com.
 ```sh
 git clone https://github.com/riki137/streak-flame.git
 cd streak-flame
-gnome-extensions pack --force --extra-source=firefox.py
+gnome-extensions pack --force --extra-source=firefox.py --extra-source=flame-symbolic.svg
 gnome-extensions install --force streak-flame@riki137.github.com.shell-extension.zip
 gnome-extensions enable streak-flame@riki137.github.com
 ```
